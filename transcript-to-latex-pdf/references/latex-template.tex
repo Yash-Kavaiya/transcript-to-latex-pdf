@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===================== PACKAGES =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{caption}
+
+% ===================== COLORS =====================
+\definecolor{primaryblue}{RGB}{66,133,244}
+\definecolor{primarygreen}{RGB}{52,168,83}
+\definecolor{primaryred}{RGB}{234,67,53}
+\definecolor{primaryyellow}{RGB}{251,188,5}
+\definecolor{darktext}{RGB}{32,33,36}
+\definecolor{lightbg}{RGB}{248,249,250}
+\definecolor{boxblue}{RGB}{232,240,254}
+\definecolor{boxgreen}{RGB}{232,245,233}
+
+% tcolorbox styling
+\tcbuselibrary{skins,breakable}
+
+\newtcolorbox{keybox}[1][]{
+  colback=boxblue,
+  colframe=primaryblue,
+  fonttitle=\bfseries,
+  title=#1,
+  arc=4pt,
+  boxrule=1pt,
+  left=6pt,
+  right=6pt,
+  top=4pt,
+  bottom=4pt
+}
+
+\newtcolorbox{infobox}{
+  colback=lightbg,
+  colframe=primarygreen,
+  arc=3pt,
+  boxrule=0.8pt
+}
+
+% ===================== PAGE LAYOUT =====================
+\geometry{margin=0.9in}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{primaryblue}\textbf{System Design Fundamentals}}
+\fancyhead[R]{\footnotesize\color{darktext}\thepage}
+\fancyfoot[C]{\footnotesize\color{gray}Internet \& Networking for Scalable Systems}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+% ===================== SECTION STYLING =====================
+\titleformat{\section}{\Large\bfseries\color{primaryblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{primarygreen}}{}{0em}{}
+
+\setlist[itemize]{leftmargin=*,itemsep=4pt}
+\setlist[enumerate]{leftmargin=*,itemsep=4pt}
+
+\begin{document}
+
+\title{\textbf{Internet Fundamentals for System Design}\\[0.3em]
+\large How Data Travels Across the Internet}
+\author{System Design Playlist}
+\date{\today}
+
+\maketitle
+\tableofcontents
+\newpage
+
+% ===================== CONTENT =====================
+
+\section{Introduction}
+
+Modern large-scale systems — social media platforms, video streaming services, B2B SaaS, and e-commerce — all depend on the internet. Understanding how data moves across networks is the foundation for advanced system design.
+
+\begin{keybox}[Core Concept]
+When two machines communicate, data cannot travel directly. It is broken into small units called \textbf{packets} and routed through multiple routers before reaching its destination.
+\end{keybox}
+
+\section{Packet Routing \& Internet Protocol}
+
+\begin{infobox}
+Packets contain source and destination IP addresses. They travel independently, can take different paths, and may arrive out of order. The Internet Protocol (IP) is \textbf{connectionless} and does not guarantee delivery — reliability is handled by higher layers such as TCP.
+\end{infobox}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.95,
+    router/.style={rectangle, rounded corners=6pt, draw=primaryblue, fill=primaryblue!15,
+                   minimum width=2.4cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+    machine/.style={rectangle, rounded corners=8pt, draw=primarygreen, fill=primarygreen!18,
+                    minimum width=2.4cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+    packet/.style={rectangle, rounded corners=4pt, draw=primaryred, fill=primaryred!15,
+                   minimum width=1.6cm, minimum height=0.65cm, align=center, font=\footnotesize}]
+    
+    % Machines
+    \node[machine] (client) at (0,0) {Client};
+    \node[machine] (server) at (12,0) {Server};
+    
+    % Routers
+    \node[router] (r1) at (3,0) {Router};
+    \node[router] (r2) at (6,0) {Router};
+    \node[router] (r3) at (9,0) {Router};
+    
+    % Packets
+    \node[packet] (p1) at (1.5,1.0) {Packet};
+    \node[packet] (p2) at (4.5,1.0) {Packet};
+    \node[packet] (p3) at (7.5,1.0) {Packet};
+    
+    % Arrows
+    \draw[->, very thick, primaryblue] (client) -- (r1);
+    \draw[->, very thick, primaryblue] (r1) -- (r2);
+    \draw[->, very thick, primaryblue] (r2) -- (r3);
+    \draw[->, very thick, primaryblue] (r3) -- (server);
+    
+    % Labels
+    \node[font=\tiny, color=gray] at (6,-0.8) {Packets may take different routes};
+\end{tikzpicture}
+\end{center}
+
+\section{TCP/IP Four-Layer Model}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}>{\bfseries}l l p{6.5cm}@{}}
+\toprule
+Layer & Protocols & Responsibility \\
+\midrule
+Application & HTTP, DNS, SMTP, SSH & User-facing protocols and application logic \\
+Transport & TCP, UDP & Reliable delivery, flow control, ports \\
+Internet & IPv4, IPv6 & Logical addressing and routing \\
+Network Access & Ethernet, Wi-Fi & Physical transmission \\
+\bottomrule
+\end{tabular}
+\caption{TCP/IP Model Layers}
+\end{table}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.15cm,
+    layer/.style={rectangle, rounded corners=5pt, draw=primaryblue, 
+                  minimum width=11cm, minimum height=1.05cm, align=center, font=\normalsize}
+]
+    \node[layer, fill=primaryblue!18] at (0,0) {\textbf{Application Layer} \quad — \quad HTTP, DNS, SMTP, SSH};
+    \node[layer, fill=primarygreen!18] at (0,-1.2) {\textbf{Transport Layer} \quad — \quad TCP, UDP};
+    \node[layer, fill=primaryyellow!25] at (0,-2.4) {\textbf{Internet Layer} \quad — \quad IPv4, IPv6};
+    \node[layer, fill=primaryred!15] at (0,-3.6) {\textbf{Network Access Layer} \quad — \quad Ethernet, Wi-Fi};
+\end{tikzpicture}
+\end{center}
+
+\section{Key Takeaways}
+
+\begin{enumerate}
+    \item All scalable systems rely on packet-based internet communication.
+    \item IP is connectionless and offers no delivery guarantees.
+    \item Focus on the top three layers for most system design discussions.
+    \item Humans will increasingly architect systems while AI handles implementation.
+\end{enumerate}
+
+\section{Next Steps}
+
+In the following video we explore \textbf{IPv4 and IPv6} addressing in detail.
+
+\end{document}
